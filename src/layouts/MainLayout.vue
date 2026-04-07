@@ -1,95 +1,225 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
-      <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
 
-        <q-toolbar-title> Quasar App </q-toolbar-title>
+    <!-- Header -->
+    <q-header style="background: white; border-bottom: 1px solid #E5E7EB;">
+      <q-toolbar style="height: 64px; padding: 0 24px;">
 
-        <div>Quasar v{{ $q.version }}</div>
+        <q-btn flat round @click="toggleSidebar" >
+          <AppIcon name="menu" size="22px" color="#6B7280" />
+        </q-btn>
+
+        <q-input
+          v-model="search"
+          placeholder="Cari pasien, dokter..."
+          dense
+          borderless
+          style="width: 300px; margin-left: 16px;"
+        >
+          <template #prepend>
+            <AppIcon name="search" size="18px" color="#9CA3AF" />
+          </template>
+        </q-input>
+
+        <q-space />
+
+        <q-btn flat round>
+          <AppIcon name="notifications" size="22px" color="#6B7280" />
+          <q-badge color="negative" floating>3</q-badge>
+        </q-btn>
+
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
-      <q-list>
-        <q-item-label header> Essential Links </q-item-label>
+    <!-- Sidebar -->
+    <q-drawer
+      v-model="sidebarTerbuka"
+      show-if-above
+      bordered
+      style="background: white;"
+      :width="240"
+    >
 
-        <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
-      </q-list>
+      <!-- Profile -->
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar">A</div>
+        <div class="sidebar-profile-info">
+          <div class="sidebar-profile-name">Admin</div>
+          <div class="sidebar-profile-role">@RS Medisin</div>
+        </div>
+      </div>
+
+      <q-separator style="margin: 0 16px;" />
+
+      <!-- Menu -->
+      <q-scroll-area style="height: calc(100vh - 100px);">
+        <q-list style="padding: 12px 8px;">
+
+          <div
+            v-for="group in menuGroups"
+            :key="group.label"
+          >
+            <div class="menu-group-label">{{ group.label }}</div>
+
+            <q-item
+              v-for="item in group.items"
+              :key="item.to"
+              clickable
+              :to="item.to"
+              active-class="menu-active"
+              style="border-radius: 8px; margin-bottom: 2px; color: #6B7280;"
+            >
+              <q-item-section avatar style="min-width: 36px;">
+                <AppIcon :name="item.icon" size="20px" />
+              </q-item-section>
+              <q-item-section style="font-size: 13px; font-weight: 500;">
+                {{ item.label }}
+              </q-item-section>
+              <q-item-section v-if="item.badge" side>
+                <q-badge :color="item.badgeColor || 'primary'" :label="item.badge" />
+              </q-item-section>
+            </q-item>
+
+          </div>
+
+        </q-list>
+      </q-scroll-area>
+
     </q-drawer>
 
-    <q-page-container>
+    <!-- Content -->
+    <q-page-container style="background: #F5F6FA;">
       <router-view />
     </q-page-container>
+
   </q-layout>
 </template>
 
-<script>
-import { defineComponent, ref } from 'vue'
-import EssentialLink from 'components/EssentialLink.vue'
+<script setup>
+import { ref } from 'vue'
+import AppIcon from 'components/AppIcon.vue'
 
-const linksList = [
+const sidebarTerbuka = ref(false)
+const search = ref('')
+
+function toggleSidebar() {
+  sidebarTerbuka.value = !sidebarTerbuka.value
+}
+
+const menuGroups = [
   {
-    title: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev',
+    label: 'UTAMA',
+    items: [
+      { to: '/app/dashboard', icon: 'grid_view', label: 'Dashboard' },
+      { to: '/app/antrian', icon: 'queue', label: 'Antrian', badge: '12', badgeColor: 'positive' },
+    ]
   },
   {
-    title: 'Github',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework',
+    label: 'PELAYANAN',
+    items: [
+      { to: '/app/pasien', icon: 'people', label: 'Pasien' },
+      { to: '/app/rekam-medis', icon: 'folder_open', label: 'Rekam Medis' },
+      { to: '/app/jadwal', icon: 'calendar_month', label: 'Jadwal Dokter' },
+    ]
   },
   {
-    title: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev',
+    label: 'PENUNJANG',
+    items: [
+      { to: '/app/farmasi', icon: 'medication', label: 'Farmasi' },
+      { to: '/app/laboratorium', icon: 'biotech', label: 'Laboratorium' },
+      { to: '/app/billing', icon: 'receipt_long', label: 'Billing' },
+    ]
   },
   {
-    title: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev',
-  },
-  {
-    title: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev',
-  },
-  {
-    title: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev',
-  },
-  {
-    title: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev',
-  },
+    label: 'SISTEM',
+    items: [
+      { to: '/app/laporan', icon: 'bar_chart', label: 'Laporan' },
+      { to: '/app/pengaturan', icon: 'settings', label: 'Pengaturan' },
+    ]
+  }
 ]
-
-export default defineComponent({
-  name: 'MainLayout',
-
-  components: {
-    EssentialLink,
-  },
-
-  setup() {
-    const leftDrawerOpen = ref(false)
-
-    return {
-      linksList,
-      leftDrawerOpen,
-      toggleLeftDrawer() {
-        leftDrawerOpen.value = !leftDrawerOpen.value
-      },
-    }
-  },
-})
 </script>
+
+<style scoped>
+/* Header */
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #1B4F8A, #2D9596);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: white;
+}
+
+.logo-text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: #1A1A2E;
+  letter-spacing: 0.06em;
+}
+
+/* Sidebar Profile */
+.sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+}
+
+.sidebar-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #1B4F8A;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.sidebar-profile-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A2E;
+  line-height: 1.2;
+}
+
+.sidebar-profile-role {
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+/* Menu */
+.menu-group-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #9CA3AF;
+  letter-spacing: 0.1em;
+  padding: 16px 12px 6px;
+}
+
+.menu-active {
+  background: #EFF6FF !important;
+  color: #1B4F8A !important;
+}
+
+.menu-active .q-icon {
+  color: #1B4F8A !important;
+}
+</style>
