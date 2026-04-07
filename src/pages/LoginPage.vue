@@ -7,7 +7,6 @@
           <AppIcon name="medical_services" size="32px" color="white" />
         </div>
         <div class="brand-name">MEDISIN</div>
-        <div class="brand-tagline">Sistem Informasi Rekam Medis Modern</div>
       </div>
 
       <div class="login-illustration">
@@ -212,14 +211,6 @@ async function handleLogin() {
   font-weight: 800;
   color: white;
   letter-spacing: 0.05em;
-}
-
-.brand-tagline {
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.85);
-  line-height: 1.6;
-  max-width: 320px;
-  font-weight: 500;
 }
 
 .login-illustration {
@@ -499,10 +490,6 @@ async function handleLogin() {
     font-size: 28px;
   }
 
-  .brand-tagline {
-    font-size: 14px;
-  }
-
   .form-title {
     font-size: 24px;
   }
@@ -535,10 +522,6 @@ async function handleLogin() {
 
   .brand-name {
     font-size: 24px;
-  }
-
-  .brand-tagline {
-    font-size: 13px;
   }
 
   .login-illustration {
@@ -632,10 +615,6 @@ async function handleLogin() {
 
   .brand-name {
     font-size: 22px;
-  }
-
-  .brand-tagline {
-    font-size: 13px;
   }
 
   .login-illustration {
@@ -768,11 +747,6 @@ async function handleLogin() {
 
   .brand-name {
     font-size: 20px;
-  }
-
-  .brand-tagline {
-    font-size: 12px;
-    max-width: 100%;
   }
 
   .login-illustration {
