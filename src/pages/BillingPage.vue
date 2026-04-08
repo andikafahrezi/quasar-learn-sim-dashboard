@@ -205,7 +205,7 @@
             </div>
           </div>
 
-          <!-- Rincian Biaya -->
+          <!-- Rincian Biaya dengan Accordion -->
           <div
             style="
               font-size: 11px;
@@ -218,54 +218,178 @@
           >
             Rincian Biaya
           </div>
+
+          <!-- Accordion Items -->
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px">
+            <div
+              v-for="(rincian, idx) in tagihanDipilih.rincian"
+              :key="rincian.kategori"
+              style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden"
+            >
+              <!-- Header Accordion (Kategori) -->
+              <div
+                @click="expandedRincian[idx] = !expandedRincian[idx]"
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding: 12px 14px;
+                  background: #f9fafb;
+                  cursor: pointer;
+                  user-select: none;
+                  transition: background 0.2s;
+                "
+                @mouseenter="$event.target.style.background = '#f3f4f6'"
+                @mouseleave="$event.target.style.background = '#f9fafb'"
+              >
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1">
+                  <AppIcon
+                    :name="expandedRincian[idx] ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
+                    size="20px"
+                    color="#6B7280"
+                  />
+                  <span style="font-size: 13px; font-weight: 600; color: #1a1a2e">
+                    {{ rincian.kategori }}
+                  </span>
+                </div>
+                <span style="font-weight: 700; color: #1b4f8a; font-size: 13px">
+                  {{ rincian.total }}
+                </span>
+              </div>
+
+              <!-- Content Accordion (Item Details) -->
+              <div v-if="expandedRincian[idx]" style="background: white">
+                <div
+                  v-for="(item, itemIdx) in rincian.items"
+                  :key="itemIdx"
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 10px 14px;
+                    font-size: 12px;
+                    border-top: 1px solid #e5e7eb;
+                    padding-left: 40px;
+                  "
+                >
+                  <div style="display: flex; align-items: center; gap: 8px; flex: 1">
+                    <span style="color: #6b7280">• {{ item.nama }}</span>
+                    <!-- Badge BPJS Covered -->
+                    <div
+                      v-if="tagihanDipilih.jaminan === 'BPJS' && item.bpjsCovered > 0"
+                      style="
+                        display: inline-block;
+                        padding: 2px 8px;
+                        background: #e0f2fe;
+                        border-radius: 100px;
+                        font-size: 10px;
+                        font-weight: 600;
+                        color: #0369a1;
+                        text-transform: uppercase;
+                      "
+                    >
+                      BPJS Bayar
+                    </div>
+                  </div>
+                  <span style="color: #1a1a2e; font-weight: 500">{{ item.harga }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BPJS Coverage Summary -->
           <div
+            v-if="tagihanDipilih.jaminan === 'BPJS'"
             style="
-              background: #f9fafb;
-              border-radius: 10px;
-              border: 1px solid #e5e7eb;
-              overflow: hidden;
+              background: #eff6ff;
+              border-radius: 12px;
+              padding: 16px;
+              border: 1px solid #bae6fd;
               margin-bottom: 16px;
             "
           >
             <div
-              v-for="(item, index) in tagihanDipilih.rincian"
-              :key="item.nama"
-              :style="{
-                display: 'flex',
-                justifyContent: 'space-between',
-                padding: '12px 16px',
-                fontSize: '13px',
-                borderBottom:
-                  index < tagihanDipilih.rincian?.length - 1 ? '1px solid #E5E7EB' : 'none',
-                background: index % 2 === 0 ? 'white' : '#F9FAFB',
-              }"
+              style="
+                font-size: 11px;
+                color: #1b4f8a;
+                font-weight: 700;
+                text-transform: uppercase;
+                margin-bottom: 12px;
+              "
             >
-              <span style="color: #4a4a4a">{{ item.nama }}</span>
-              <span style="font-weight: 500; color: #1a1a2e">{{ item.harga }}</span>
+              Ringkasan Coverage BPJS
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                padding-bottom: 12px;
+                border-bottom: 1px dashed #bae6fd;
+                margin-bottom: 12px;
+              "
+            >
+              <span style="color: #6b7280; font-size: 12px">Total Tagihan</span>
+              <span style="color: #1a1a2e; font-weight: 600; font-size: 12px">{{
+                'Rp ' + tagihanDipilih.breakdown.subtotal.toLocaleString('id-ID')
+              }}</span>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                padding-bottom: 12px;
+                margin-bottom: 12px;
+              "
+            >
+              <span style="color: #6b7280; font-size: 12px">Ditanggung BPJS</span>
+              <span style="color: #16a34a; font-weight: 700; font-size: 12px">{{
+                'Rp ' + tagihanDipilih.breakdown.ditanggungPenjamin.toLocaleString('id-ID')
+              }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between">
+              <span style="color: #1b4f8a; font-weight: 700; font-size: 12px"
+                >Sisa Tagihan Pasien</span
+              >
+              <span style="color: #1b4f8a; font-weight: 700; font-size: 12px">{{
+                'Rp ' + tagihanDipilih.breakdown.sisaTagihanPasien.toLocaleString('id-ID')
+              }}</span>
             </div>
           </div>
 
           <!-- Total -->
           <div
-            style="
-              background: #1b4f8a;
-              border-radius: 12px;
-              padding: 16px 20px;
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-            "
+            :style="{
+              background: tagihanDipilih.jaminan === 'BPJS' ? '#F0FDF4' : '#1b4f8a',
+              borderRadius: '12px',
+              padding: '16px 20px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }"
           >
-            <div style="color: rgba(255, 255, 255, 0.8); font-size: 14px">Total Tagihan</div>
             <div
-              style="
-                font-family: 'Plus Jakarta Sans', sans-serif;
-                font-size: 22px;
-                font-weight: 700;
-                color: white;
-              "
+              :style="{
+                color: tagihanDipilih.jaminan === 'BPJS' ? '#6B7280' : 'rgba(255, 255, 255, 0.8)',
+                fontSize: '14px',
+              }"
             >
-              {{ tagihanDipilih.total }}
+              {{
+                tagihanDipilih.jaminan === 'BPJS' ? 'Yang Harus Dibayar Pasien' : 'Total Tagihan'
+              }}
+            </div>
+            <div
+              :style="{
+                fontFamily: 'Plus Jakarta Sans',
+                fontSize: '22px',
+                fontWeight: '700',
+                color: tagihanDipilih.jaminan === 'BPJS' ? '#16A34A' : 'white',
+              }"
+            >
+              {{
+                tagihanDipilih.jaminan === 'BPJS'
+                  ? 'Rp ' + tagihanDipilih.breakdown.sisaTagihanPasien.toLocaleString('id-ID')
+                  : tagihanDipilih.total
+              }}
             </div>
           </div>
         </q-card-section>
@@ -287,7 +411,7 @@
             unelevated
             label="Proses Pembayaran"
             style="border-radius: 8px; font-size: 13px"
-            @click="prosesPayment(tagihanDipilih); dialogDetail = false"
+            @click="openProsesPaymentAndCloseDetail(tagihanDipilih)"
           />
           <q-btn
             flat
@@ -365,18 +489,63 @@
             <div
               style="background: #f9fafb; border-radius: 8px; padding: 12px; margin-bottom: 12px"
             >
-              <div
-                v-for="(item, idx) in tagihanDipilih.rincian"
-                :key="idx"
-                :style="{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: '12px',
-                  marginBottom: idx < tagihanDipilih.rincian.length - 1 ? '8px' : '0'
-                }"
-              >
-                <span style="color: #6b7280">{{ item.nama }}</span>
-                <span style="color: #1a1a2e; font-weight: 500">{{ item.harga }}</span>
+              <div v-for="(rincian, rIdx) in tagihanDipilih.rincian" :key="rIdx">
+                <!-- Kategori Header -->
+                <div
+                  :style="{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: '12px',
+                    fontWeight: '600',
+                    color: '#1a1a2e',
+                    paddingBottom: '8px',
+                    marginBottom: '8px',
+                    borderBottom: '1px solid #e5e7eb',
+                  }"
+                >
+                  <span>{{ rincian.kategori }}</span>
+                  <span style="color: #1b4f8a">{{ rincian.total }}</span>
+                </div>
+                <!-- Detail Items -->
+                <div
+                  v-for="(item, iIdx) in rincian.items"
+                  :key="iIdx"
+                  :style="{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    fontSize: '11px',
+                    color: '#6b7280',
+                    paddingLeft: '12px',
+                    marginBottom:
+                      iIdx < rincian.items.length - 1
+                        ? '6px'
+                        : rIdx < tagihanDipilih.rincian.length - 1
+                          ? '8px'
+                          : '0',
+                  }"
+                >
+                  <div style="display: flex; align-items: center; gap: 6px; flex: 1">
+                    <span>• {{ item.nama }}</span>
+                    <div
+                      v-if="tagihanDipilih.jaminan === 'BPJS' && item.bpjsCovered > 0"
+                      style="
+                        display: inline-block;
+                        padding: 2px 6px;
+                        background: #e0f2fe;
+                        border-radius: 100px;
+                        font-size: 9px;
+                        font-weight: 600;
+                        color: #0369a1;
+                        text-transform: uppercase;
+                        white-space: nowrap;
+                      "
+                    >
+                      💊 BPJS
+                    </div>
+                  </div>
+                  <span style="color: #1a1a2e">{{ item.harga }}</span>
+                </div>
               </div>
             </div>
 
@@ -487,17 +656,19 @@
 
           <!-- Total Tagihan -->
           <div
-            style="
-              background: #f0fdf4;
-              border-radius: 12px;
-              padding: 16px;
-              border: 2px solid #bbf7d0;
-              margin-bottom: 16px;
-              margin-top: 12px;
-            "
+            :style="{
+              background: tagihanDipilih.jaminan === 'BPJS' ? '#F0FDF4' : '#F0FDF4',
+              borderRadius: '12px',
+              padding: '16px',
+              border: '2px solid #bbf7d0',
+              marginBottom: '16px',
+              marginTop: '12px',
+            }"
           >
             <div style="display: flex; justify-content: space-between; align-items: center">
-              <div style="font-size: 13px; color: #6b7280; font-weight: 600">TOTAL TAGIHAN</div>
+              <div style="font-size: 13px; color: #6b7280; font-weight: 600">
+                {{ tagihanDipilih.jaminan === 'BPJS' ? 'YANG HARUS DIBAYAR' : 'TOTAL TAGIHAN' }}
+              </div>
               <div
                 style="
                   font-family: 'Plus Jakarta Sans', sans-serif;
@@ -506,7 +677,11 @@
                   color: #16a34a;
                 "
               >
-                Rp {{ tagihanDipilih.breakdown.totalTagihan.toLocaleString('id-ID') }}
+                {{
+                  tagihanDipilih.jaminan === 'BPJS'
+                    ? 'Rp ' + tagihanDipilih.breakdown.sisaTagihanPasien.toLocaleString('id-ID')
+                    : 'Rp ' + tagihanDipilih.breakdown.totalTagihan.toLocaleString('id-ID')
+                }}
               </div>
             </div>
             <div
@@ -520,9 +695,23 @@
                 font-size: 12px;
               "
             >
-              <span style="color: #6b7280">Yang Harus Dibayar Pasien</span>
+              <span style="color: #6b7280">Total Tagihan</span>
               <span style="color: #16a34a; font-weight: 700"
-                >Rp {{ tagihanDipilih.breakdown.sisaTagihanPasien.toLocaleString('id-ID') }}</span
+                >Rp {{ tagihanDipilih.breakdown.totalTagihan.toLocaleString('id-ID') }}</span
+              >
+            </div>
+            <div
+              v-if="tagihanDipilih.jaminan === 'BPJS'"
+              style="
+                display: flex;
+                justify-content: space-between;
+                margin-top: 8px;
+                font-size: 12px;
+              "
+            >
+              <span style="color: #6b7280">Ditanggung BPJS</span>
+              <span style="color: #16a34a; font-weight: 700"
+                >Rp {{ tagihanDipilih.breakdown.ditanggungPenjamin.toLocaleString('id-ID') }}</span
               >
             </div>
           </div>
@@ -548,7 +737,7 @@
               color="primary"
               emit-value
               map-options
-              @update:model-value="formPayment.bank = ''; formPayment.jumlahBayar = ''; formPayment.uangDiterima = '';"
+              @update:model-value="resetFormPaymentFields"
             />
           </div>
 
@@ -905,6 +1094,7 @@ const filterStatus = ref('Semua')
 const dialogDetail = ref(false)
 const dialogPayment = ref(false)
 const tagihanDipilih = ref({})
+const expandedRincian = ref({}) // 🔓 Untuk tracking accordion mana yang dibuka
 
 const statusOptions = ['Semua', 'Belum Lunas', 'Sebagian', 'Lunas']
 
@@ -989,9 +1179,40 @@ const tagihan = ref([
     total: 'Rp 150.000',
     status: 'Lunas',
     rincian: [
-      { nama: 'Biaya Konsultasi', harga: 'Rp 75.000' },
-      { nama: 'Biaya Obat', harga: 'Rp 50.000' },
-      { nama: 'Biaya Administrasi', harga: 'Rp 25.000' },
+      {
+        kategori: 'Biaya Konsultasi',
+        total: 'Rp 75.000',
+        items: [
+          {
+            nama: 'Pemeriksaan Dokter',
+            harga: 'Rp 50.000',
+            hargaNumerik: 50000,
+            bpjsCovered: 50000,
+          },
+          { nama: 'Catatan Medis', harga: 'Rp 25.000', hargaNumerik: 25000, bpjsCovered: 25000 },
+        ],
+      },
+      {
+        kategori: 'Biaya Obat',
+        total: 'Rp 50.000',
+        items: [
+          {
+            nama: 'Amoxicillin 500mg x 10',
+            harga: 'Rp 30.000',
+            hargaNumerik: 30000,
+            bpjsCovered: 0,
+          },
+          { nama: 'Vitsin Forte', harga: 'Rp 20.000', hargaNumerik: 20000, bpjsCovered: 0 },
+        ],
+      },
+      {
+        kategori: 'Biaya Administrasi',
+        total: 'Rp 25.000',
+        items: [
+          { nama: 'Biaya Pendaftaran', harga: 'Rp 15.000', hargaNumerik: 15000, bpjsCovered: 0 },
+          { nama: 'Biaya Rekam Medis', harga: 'Rp 10.000', hargaNumerik: 10000, bpjsCovered: 0 },
+        ],
+      },
     ],
     breakdown: {
       subtotal: 150000,
@@ -1015,9 +1236,33 @@ const tagihan = ref([
     total: 'Rp 450.000',
     status: 'Belum Lunas',
     rincian: [
-      { nama: 'Biaya Konsultasi', harga: 'Rp 100.000' },
-      { nama: 'Tindakan Penambalan', harga: 'Rp 300.000' },
-      { nama: 'Biaya Obat', harga: 'Rp 50.000' },
+      {
+        kategori: 'Biaya Konsultasi',
+        total: 'Rp 100.000',
+        items: [
+          {
+            nama: 'Pemeriksaan Dokter Gigi',
+            harga: 'Rp 100.000',
+            hargaNumerik: 100000,
+            bpjsCovered: 0,
+          },
+        ],
+      },
+      {
+        kategori: 'Biaya Tindakan',
+        total: 'Rp 300.000',
+        items: [
+          { nama: 'Penambalan Gigi', harga: 'Rp 300.000', hargaNumerik: 300000, bpjsCovered: 0 },
+        ],
+      },
+      {
+        kategori: 'Biaya Obat',
+        total: 'Rp 50.000',
+        items: [
+          { nama: 'Obat Kumur', harga: 'Rp 30.000', hargaNumerik: 30000, bpjsCovered: 0 },
+          { nama: 'Analgesik', harga: 'Rp 20.000', hargaNumerik: 20000, bpjsCovered: 0 },
+        ],
+      },
     ],
     breakdown: {
       subtotal: 450000,
@@ -1041,9 +1286,38 @@ const tagihan = ref([
     total: 'Rp 200.000',
     status: 'Belum Lunas',
     rincian: [
-      { nama: 'Biaya Konsultasi', harga: 'Rp 75.000' },
-      { nama: 'Biaya Lab', harga: 'Rp 85.000' },
-      { nama: 'Biaya Obat', harga: 'Rp 40.000' },
+      {
+        kategori: 'Biaya Konsultasi',
+        total: 'Rp 75.000',
+        items: [
+          {
+            nama: 'Pemeriksaan Dokter Spesialis',
+            harga: 'Rp 75.000',
+            hargaNumerik: 75000,
+            bpjsCovered: 75000,
+          },
+        ],
+      },
+      {
+        kategori: 'Biaya Lab',
+        total: 'Rp 85.000',
+        items: [
+          { nama: 'Tes Darah Lengkap', harga: 'Rp 50.000', hargaNumerik: 50000, bpjsCovered: 0 },
+          { nama: 'Urinalisis', harga: 'Rp 35.000', hargaNumerik: 35000, bpjsCovered: 0 },
+        ],
+      },
+      {
+        kategori: 'Biaya Obat',
+        total: 'Rp 40.000',
+        items: [
+          {
+            nama: 'Paracetamol 500mg x 20',
+            harga: 'Rp 40.000',
+            hargaNumerik: 40000,
+            bpjsCovered: 0,
+          },
+        ],
+      },
     ],
     breakdown: {
       subtotal: 200000,
@@ -1067,9 +1341,30 @@ const tagihan = ref([
     total: 'Rp 175.000',
     status: 'Lunas',
     rincian: [
-      { nama: 'Biaya Konsultasi', harga: 'Rp 75.000' },
-      { nama: 'Biaya Obat', harga: 'Rp 75.000' },
-      { nama: 'Biaya Administrasi', harga: 'Rp 25.000' },
+      {
+        kategori: 'Biaya Konsultasi',
+        total: 'Rp 75.000',
+        items: [
+          { nama: 'Pemeriksaan Dokter', harga: 'Rp 50.000', hargaNumerik: 50000, bpjsCovered: 0 },
+          { nama: 'Konsultasi Lanjutan', harga: 'Rp 25.000', hargaNumerik: 25000, bpjsCovered: 0 },
+        ],
+      },
+      {
+        kategori: 'Biaya Obat',
+        total: 'Rp 75.000',
+        items: [
+          { nama: 'Antibiotik', harga: 'Rp 45.000', hargaNumerik: 45000, bpjsCovered: 0 },
+          { nama: 'Vitamin', harga: 'Rp 30.000', hargaNumerik: 30000, bpjsCovered: 0 },
+        ],
+      },
+      {
+        kategori: 'Biaya Administrasi',
+        total: 'Rp 25.000',
+        items: [
+          { nama: 'Biaya Pendaftaran', harga: 'Rp 15.000', hargaNumerik: 15000, bpjsCovered: 0 },
+          { nama: 'Biaya Berkas', harga: 'Rp 10.000', hargaNumerik: 10000, bpjsCovered: 0 },
+        ],
+      },
     ],
     breakdown: {
       subtotal: 175000,
@@ -1108,9 +1403,25 @@ function prosesPayment(row) {
     jumlahBayar: '',
     uangDiterima: '',
     nomorVirtualAccount: '',
-    qrisCode: ''
+    qrisCode: '',
   }
   dialogPayment.value = true
+}
+
+// 🔧 Method untuk handle multiple actions (avoid multiline @click)
+function openProsesPaymentAndCloseDetail(row) {
+  console.log('🔍 Button diklik, row:', row)
+  dialogDetail.value = false // ✅ Tutup dialog detail DULU
+  setTimeout(() => {
+    prosesPayment(row) // ✅ Baru buka dialog pembayaran
+  }, 100) // Delay 100ms agar dialog detail benar-benar tutup
+}
+
+// 🔧 Method untuk reset form payment
+function resetFormPaymentFields() {
+  formPayment.value.bank = ''
+  formPayment.value.jumlahBayar = ''
+  formPayment.value.uangDiterima = ''
 }
 
 function cetakInvoice(row) {

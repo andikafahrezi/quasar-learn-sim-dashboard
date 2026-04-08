@@ -45,6 +45,21 @@
       />
     </div>
 
+    <!-- Filter Spesialisasi -->
+    <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap">
+      <q-btn
+        v-for="spesialis in spesialisasiList"
+        :key="spesialis"
+        :outline="filterSpesialisasi !== spesialis"
+        :color="filterSpesialisasi === spesialis ? 'primary' : 'grey-5'"
+        :unelevated="filterSpesialisasi === spesialis"
+        dense
+        :label="spesialis"
+        style="border-radius: 100px; font-size: 12px; padding: 6px 16px"
+        @click="filterSpesialisasi = spesialis"
+      />
+    </div>
+
     <!-- Jadwal Grid -->
     <div class="jadwal-grid">
       <div v-for="jadwal in filteredJadwal" :key="jadwal.id" class="jadwal-card">
@@ -119,6 +134,9 @@
                 size="24px"
                 :color="jadwal.hadir ? '#16A34A' : '#9CA3AF'"
               />
+            </q-btn>
+            <q-btn flat round dense @click="hapusJadwal(jadwal)">
+              <AppIcon name="delete" size="16px" color="#E74C3C" />
             </q-btn>
           </div>
         </div>
@@ -239,6 +257,7 @@ import AppIcon from 'src/components/AppIcon.vue'
 
 const $q = useQuasar()
 const filterHari = ref('semua')
+const filterSpesialisasi = ref('semua')
 const dialogTambah = ref(false)
 const isEdit = ref(false)
 const jadwalDipilih = ref(null)
@@ -397,8 +416,17 @@ const jadwal = ref([
 ])
 
 const filteredJadwal = computed(() => {
-  if (filterHari.value === 'semua') return jadwal.value
-  return jadwal.value.filter((j) => j.hari === filterHari.value)
+  return jadwal.value.filter((j) => {
+    const matchHari = filterHari.value === 'semua' || j.hari === filterHari.value
+    const matchSpesialisasi =
+      filterSpesialisasi.value === 'semua' || j.spesialis === filterSpesialisasi.value
+    return matchHari && matchSpesialisasi
+  })
+})
+
+const spesialisasiList = computed(() => {
+  const list = ['semua', ...new Set(dokterOptions.map((d) => d.spesialis))]
+  return list
 })
 
 function toggleHadir(row) {
@@ -422,6 +450,21 @@ function editJadwal(row) {
     kuota: row.kuota,
   }
   dialogTambah.value = true
+}
+
+function hapusJadwal(row) {
+  $q.dialog({
+    title: 'Hapus Jadwal',
+    message: `Yakin hapus jadwal ${row.nama}?`,
+    cancel: true,
+    persistent: true,
+  }).onOk(() => {
+    const index = jadwal.value.findIndex((j) => j.id === row.id)
+    if (index !== -1) {
+      jadwal.value.splice(index, 1)
+      $q.notify({ type: 'positive', message: 'Jadwal berhasil dihapus!', position: 'top' })
+    }
+  })
 }
 
 function simpanJadwal() {
