@@ -1,6 +1,6 @@
-# MEDISIN (medisin)
+# QUASAR LEARN 2 (andika)
 
-Sistem Informasi RME Rumah Sakit
+Dashboard Sistem Informasi RME
 
 ## Install the dependencies
 
