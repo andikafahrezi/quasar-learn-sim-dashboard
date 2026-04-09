@@ -26,6 +26,7 @@
         outlined
         dense
         color="primary"
+        class="ios-input"
         style="width: 320px;"
       >
         <template #prepend>
@@ -39,6 +40,7 @@
         outlined
         dense
         color="primary"
+        class="ios-input"
         style="width: 160px;"
         label="Status"
       />
@@ -49,6 +51,7 @@
         outlined
         dense
         color="primary"
+        class="ios-input"
         style="width: 160px;"
         label="Jaminan"
       />
@@ -308,8 +311,8 @@ const $q = useQuasar()
 const formRef = ref(null)
 
 const search = ref('')
-const filterStatus = ref(null)
-const filterJaminan = ref(null)
+const filterStatus = ref('Semua')
+const filterJaminan = ref('Semua')
 const dialogDetail = ref(false)
 const dialogTambah = ref(false)
 const pasienDipilih = ref({})
@@ -427,6 +430,11 @@ function simpanPasien() {
   gap: 12px;
   margin-bottom: 20px;
   align-items: center;
+}
+
+/* iOS Style - Border Radius Besar */
+.ios-input :deep(.q-field__control) {
+  border-radius: 10px !important;
 }
 
 .content-card {

@@ -29,6 +29,7 @@
         outlined
         dense
         color="primary"
+        class="ios-input"
         style="width: 320px"
       >
         <template #prepend>
@@ -41,6 +42,7 @@
         outlined
         dense
         color="primary"
+        class="ios-input"
         style="width: 180px"
         label="Status"
       />
@@ -1484,6 +1486,11 @@ function konfirmasiPayment() {
   display: flex;
   gap: 12px;
   margin-bottom: 20px;
+}
+
+/* iOS Style - Border Radius Besar */
+.ios-input :deep(.q-field__control) {
+  border-radius: 10px !important;
 }
 
 .stats-grid {
